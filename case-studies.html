@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Case studies · Vinícius Freire</title>
+<meta name="description" content="Three projects in depth, with architecture, results and honest status: a curated base of Brazil's public well data, an LLM question engine that must quote its sources, and real-time audio leveling in C.">
+<meta property="og:title" content="Case studies · Vinícius Freire, AI & Python engineer">
+<meta property="og:description" content="ResonAnza, a source-verified question engine, and Decibel: the problem, the architecture, how I kept it honest, and where each one stands.">
+<meta property="og:type" content="article">
+<meta property="og:image" content="https://prinny2.github.io/rz.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&family=Hanken+Grotesk:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --acai: #2b0f40; --acai2: #431a5f; --acai3: #5a2a7a; --mango: #ffb627; --lilac: #e8dcf5;
+  --paper: #fbf9fe; --ink: #1d1029; --quiet: #5e5270; --line: #e4dcee;
+  --navy: #0b1a36; --navy2: #132748; --gold: #e0ad66;
+  --forest: #06211a; --forest2: #0c3227; --mint: #4fe0ad; --pale: #b4d6c9;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.62 "Hanken Grotesk", system-ui, sans-serif; }
+h1, h2, h3 { font-family: "Familjen Grotesk", system-ui, sans-serif; font-weight: 700; margin: 0; letter-spacing: -.02em; text-wrap: balance; }
+p { margin: 0 0 14px; }
+a { color: inherit; }
+a:focus-visible { outline: 3px solid var(--mango); outline-offset: 3px; border-radius: 6px; }
+.wrap { width: min(1000px, 100%); margin: 0 auto; padding: 0 clamp(20px, 4vw, 40px); }
+
+.top { background: var(--acai); color: #fff; background-image: radial-gradient(900px 500px at 88% -5%, var(--acai3), transparent 70%); padding-bottom: 60px; }
+nav { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 22px 0; }
+nav a { text-decoration: none; font-weight: 500; }
+nav .name { font: 700 1.15rem "Familjen Grotesk", sans-serif; }
+nav ul { display: flex; gap: 22px; margin: 0; padding: 0; list-style: none; }
+nav ul a { opacity: .85; } nav ul a:hover { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+.top h1 { font-size: clamp(2.6rem, 6.4vw, 4.4rem); line-height: 1; margin: 30px 0 16px; }
+.top .lede { font-size: clamp(1.1rem, 2vw, 1.26rem); color: #f3ecfa; max-width: 42em; }
+.tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 0; padding: 0; list-style: none; }
+.tags li { padding: 6px 12px; border-radius: 999px; background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22); font-size: .92rem; }
+.tags li.hl { background: var(--mango); color: var(--ink); border-color: var(--mango); font-weight: 600; }
+.toc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 28px 0 0; padding: 0; list-style: none; }
+.toc a { display: block; height: 100%; padding: 16px 18px; border-radius: 14px; background: rgba(255,255,255,.08); text-decoration: none; }
+.toc a:hover { background: rgba(255,255,255,.16); }
+.toc b { display: block; font: 700 1.05rem "Familjen Grotesk", sans-serif; margin-bottom: 2px; }
+.toc span { color: var(--lilac); font-size: .95rem; }
+.toplinks { display: flex; flex-wrap: wrap; gap: 8px 22px; margin-top: 22px; }
+.toplinks a { color: var(--mango); font-weight: 600; }
+
+.how { padding: 46px 0 8px; }
+.how h2 { font-size: clamp(1.5rem, 3vw, 1.9rem); margin-bottom: 16px; }
+.how ul { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 0; padding: 0; list-style: none; }
+.how li { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+.how b { display: block; font: 700 1.08rem "Familjen Grotesk", sans-serif; margin-bottom: 4px; color: var(--acai); }
+.how span { color: var(--quiet); font-size: 1rem; }
+
+article { padding: 64px 0 60px; border-bottom: 1px solid var(--line); }
+.kicker { font: 600 .82rem "Hanken Grotesk", sans-serif; letter-spacing: .08em; text-transform: uppercase; margin: 0 0 10px; }
+article h2 { font-size: clamp(1.9rem, 4.2vw, 2.7rem); line-height: 1.08; margin-bottom: 10px; }
+.meta { color: var(--quiet); margin-bottom: 24px; }
+.facts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 0 0 30px; padding: 0; list-style: none; }
+.facts li { border-radius: 14px; padding: 16px 18px; color: #fff; min-width: 0; }
+.facts b { display: block; font: 700 clamp(1.5rem, 3.2vw, 2rem)/1.05 "Familjen Grotesk", sans-serif; margin-bottom: 4px; font-variant-numeric: tabular-nums; }
+.facts span { font-size: .92rem; opacity: .88; }
+article h3 { font-size: 1.22rem; margin: 30px 0 10px; }
+article ul { margin: 0 0 14px; padding-left: 1.2em; }
+article li { margin: 0 0 8px; }
+
+.flow { list-style: none; display: grid; grid-template-columns: repeat(5, 1fr); gap: 18px; margin: 6px 0 8px; padding: 0; }
+.flow.f4 { grid-template-columns: repeat(4, 1fr); }
+.flow li { position: relative; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px; font-size: .9rem; color: var(--quiet); margin: 0; min-width: 0; }
+.flow li b { display: block; font: 700 .98rem "Familjen Grotesk", sans-serif; color: var(--ink); margin-bottom: 3px; }
+.flow li:not(:last-child)::after { content: "→"; position: absolute; right: -15px; top: 50%; transform: translateY(-50%); color: var(--quiet); font-weight: 700; }
+.caption { font-size: .88rem; color: var(--quiet); margin: 0; }
+
+.status { margin: 26px 0 0; padding: 16px 20px; border-radius: 12px; font-size: 1.02rem; border-left: 4px solid; }
+.status b { font-weight: 600; }
+.evidence { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 16px 0 0; padding: 0; list-style: none; font-size: .98rem; }
+.evidence li { margin: 0; }
+.evidence a { font-weight: 600; }
+.stack { margin-top: 18px; padding: 14px 18px; border-radius: 12px; background: #fff; border: 1px solid var(--line); color: var(--quiet); font-size: .96rem; }
+.stack b { color: var(--ink); font-weight: 600; }
+
+#resonanza .kicker, #resonanza .evidence a { color: #0b6b4c; } #resonanza .facts li { background: var(--forest); } #resonanza .facts b { color: var(--mint); }
+#resonanza .flow li { border-top: 3px solid var(--mint); } #resonanza .status { background: #eaf7f1; border-color: #1f9c6f; }
+#questions .kicker, #questions .evidence a { color: var(--acai3); } #questions .facts li { background: var(--acai); } #questions .facts b { color: var(--mango); }
+#questions .flow li { border-top: 3px solid var(--mango); } #questions .status { background: #f5effb; border-color: var(--acai3); }
+#decibel .kicker, #decibel .evidence a { color: #8a5a1c; } #decibel .facts li { background: var(--navy); } #decibel .facts b { color: var(--gold); }
+#decibel .flow li { border-top: 3px solid var(--gold); } #decibel .status { background: #f8f1e6; border-color: #b9873f; }
+
+.also { padding: 60px 0; }
+.also h2 { font-size: clamp(1.8rem, 4vw, 2.4rem); margin-bottom: 22px; }
+.cards { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 22px; }
+.card h3 { font-size: 1.2rem; color: var(--acai); margin-bottom: 6px; }
+.card p { margin: 0; color: var(--quiet); font-size: 1rem; }
+.card a { color: var(--acai2); font-weight: 600; }
+
+footer { background: var(--acai); color: #fff; padding: 56px 0; }
+footer h2 { font-size: clamp(2rem, 5vw, 3rem); margin-bottom: 10px; }
+footer p { color: var(--lilac); max-width: 38em; }
+.ways { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.ways a { padding: 11px 18px; border-radius: 999px; background: rgba(255,255,255,.1); text-decoration: none; font-weight: 600; }
+.ways a:hover { background: rgba(255,255,255,.18); }
+.ways a.main { background: var(--mango); color: var(--ink); }
+
+@media (max-width: 860px) {
+  .toc, .how ul { grid-template-columns: 1fr; }
+  .facts { grid-template-columns: repeat(2, 1fr); }
+  .cards { grid-template-columns: 1fr; }
+  .flow, .flow.f4 { grid-template-columns: 1fr; gap: 22px; }
+  .flow li:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -20px; transform: translateX(-50%); }
+}
+@media (max-width: 520px) { nav ul li:not(:last-child) { display: none; } }
+@media print {
+  .top, footer { background: none; color: var(--ink); }
+  nav, .toc, .toplinks, .ways { display: none; }
+  .tags li { border-color: var(--line); background: none; }
+  article { break-before: page; }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a class="name" href="./">Vinícius Freire</a>
+      <ul>
+        <li><a href="./#leadbellus">LeadBellus</a></li>
+        <li><a href="./#resonanza">ResonAnza</a></li>
+        <li><a href="./#contact">Contact</a></li>
+      </ul>
+    </nav>
+    <h1>Case studies</h1>
+    <p class="lede">Three projects in depth. For each one: the problem, the architecture, how I made sure the result could be trusted, and where it honestly stands. I built all three on my own in 2026, working with Claude Code and Codex as a team.</p>
+    <ul class="tags">
+      <li class="hl">Open to remote contract work</li>
+      <li>AI &amp; Python engineer</li>
+      <li>Belém, Brazil · UTC−3</li>
+      <li>Fluent English</li>
+    </ul>
+    <ul class="toc">
+      <li><a href="#resonanza"><b>ResonAnza</b><span>Groundwater intelligence from old oil-exploration records</span></a></li>
+      <li><a href="#questions"><b>Question engine</b><span>LLM output that must quote its legal source</span></a></li>
+      <li><a href="#decibel"><b>Decibel</b><span>Real-time audio leveling in C on macOS</span></a></li>
+    </ul>
+    <div class="toplinks"><a href="vinicius-freire-resume.pdf">Resume (PDF)</a><a href="case-studies.pdf">These case studies as PDF</a><a href="https://github.com/prinny2">GitHub</a></div>
+  </div>
+</header>
+
+<main>
+<section class="how">
+  <div class="wrap">
+    <h2>How I work</h2>
+    <ul>
+      <li><b>Measured or modeled, always labeled</b><span>Every number keeps its source and says whether it was measured or estimated, so nobody mistakes a screening for a measurement.</span></li>
+      <li><b>Blind tests before I believe it</b><span>I fix the pass criteria before I see the result, and I drop the idea when the data says no.</span></li>
+      <li><b>The whole thing, shipped</b><span>Data pipeline, API, app, tests and deploy. I take a messy problem to a working system without waiting for a team.</span></li>
+    </ul>
+  </div>
+</section>
+
+<article id="resonanza">
+  <div class="wrap">
+    <p class="kicker">Case study 1 · Data platform</p>
+    <h2>ResonAnza: groundwater intelligence from old oil-exploration records</h2>
+    <p class="meta">Founder and sole engineer · May 2026 to now</p>
+    <ul class="facts">
+      <li><b>~52,000</b><span>public ANP well documents read by OCR</span></li>
+      <li><b>156,000</b><span>public water wells</span></li>
+      <li><b>451</b><span>legacy oil-well records behind the Açu aquifer map</span></li>
+      <li><b>24 m</b><span>median error on the aquifer top in a blind test</span></li>
+    </ul>
+    <h3>Problem</h3>
+    <p>Brazil has published decades of oil-exploration records from its regulator (ANP): scanned well reports, sheets and logs. They were collected to find oil, but they also describe the rock and the water above it. Water wells sit in a separate national registry (SIAGAS), so near onshore oil fields nobody reads one against the other. The data exists. It just isn't usable.</p>
+    <h3>Architecture</h3>
+    <ol class="flow" aria-label="ResonAnza pipeline">
+      <li><b>Sources</b>ANP public well documents and log archive, SIAGAS water wells</li>
+      <li><b>Ingest</b>OCR on ~52,000 public well documents into structured records</li>
+      <li><b>Quality</b>Every value keeps its source and is labeled measured or modeled; known traps in the public data become rules</li>
+      <li><b>Model</b>Kriging and Gaussian processes on a 1-km grid, with prediction intervals and blind tests by 15-km spatial block</li>
+      <li><b>Use</b>Aquifer maps with their uncertainty, and the best places to measure next</li>
+    </ol>
+    <p class="caption">Orquestra is the machine: a Swift app on macOS and Python jobs scheduled with launchd that download, read, retest and rebuild on their own.</p>
+    <h3>How I kept it honest</h3>
+    <ul>
+      <li>The blind test hides whole 15-km blocks, so nearby wells cannot leak into the score.</li>
+      <li>Base and thickness of the aquifer still differ by about 84 m from published studies, so they are labeled preliminary.</li>
+      <li>An older geothermal conclusion rested on 5 to 12 wells. With 2,910 wells the gradients come out at about 26–29 °C/km (assuming INMET surface temperatures), and I corrected it.</li>
+      <li>Salinity from well logs does not yet beat a baseline that uses depth alone, so I paused it.</li>
+    </ul>
+    <h3>Results</h3>
+    <ul>
+      <li>A map of the Açu aquifer from 451 legacy oil-well records on a 1-km grid: 24 m median error on the aquifer top in the blind test, and the 90% prediction interval covered 89% of the hidden wells.</li>
+      <li>About 7,600 oil wells reach deeper than the aquifer; casing and cement are documented for 63 of them. That is a documentation gap, not evidence of failure.</li>
+      <li>Geothermal gradients from 2,910 wells, at about 26–29 °C/km.</li>
+    </ul>
+    <figure style="margin:28px 0 0"><img src="acu-infographic.jpg" alt="Map of the Açu aquifer in the onshore Potiguar Basin from 451 oil-well records on a 1-km grid: depth to the aquifer top, the 90% prediction interval, and the best places to measure next." width="1080" height="1350" loading="lazy" style="display:block;width:100%;max-width:520px;height:auto;border-radius:12px"></figure>
+    <p class="status"><b>Where it stands:</b> early stage. The results above are preliminary and published with their uncertainty.</p>
+    <ul class="evidence">
+      <li><a href="https://resonanza.com.br">resonanza.com.br</a></li>
+      <li><a href="https://github.com/prinny2/resonanza-architecture">Architecture docs and the Horner module with tests (MIT)</a></li>
+      <li>Product code is private; I'll walk through it in an interview.</li>
+    </ul>
+    <p class="stack"><b>Stack:</b> Python, Swift/macOS, local LLM (Ollama), OCR, geostatistics (kriging, Gaussian processes), launchd automation.</p>
+  </div>
+</article>
+
+<article id="questions">
+  <div class="wrap">
+    <p class="kicker">Case study 2 · LLM systems</p>
+    <h2>A source-verified question engine for public-service exams</h2>
+    <p class="meta">Personal project · October and November 2026 · in daily use</p>
+    <ul class="facts">
+      <li><b>1,364</b><span>questions in the bank</span></li>
+      <li><b>25</b><span>real past exams measured</span></li>
+      <li><b>574</b><span>topics across 3 exams</span></li>
+      <li><b>0</b><span>unsourced legal claims allowed</span></li>
+    </ul>
+    <h3>Problem</h3>
+    <p>Brazilian public-service exams are written by different examiners (FCC, Consulplan, CETAP), each with its own style, and they test statutes that change often. Off-the-shelf study material regularly quotes repealed or suspended law. LLMs make it worse: they write plausible questions that cite articles that don't say what the question claims.</p>
+    <h3>Architecture</h3>
+    <ol class="flow" aria-label="Question engine pipeline">
+      <li><b>Past exams</b>25 real exams parsed into an SQLite bank, with each examiner's formats measured</li>
+      <li><b>Generate</b>Questions in the examiner's style, each quoting the statute in force on the exam date</li>
+      <li><b>Verify</b>Automated checks that the quoted text exists and supports the answer</li>
+      <li><b>Blind test</b>A second model answers without the key; disagreements get rejected or rewritten</li>
+      <li><b>Use</b>Gaps log, topic forecast per examiner, offline study app with voice</li>
+    </ol>
+    <h3>What the checks caught</h3>
+    <ul>
+      <li>Measured formats: FCC is 58% direct, 19% case-based, 9% item lists and 6% code; Consulplan is 42% direct, 19% item lists and 14% negative commands.</li>
+      <li>The gaps log records, article by article, what could not be confirmed instead of guessing. It caught a state statute contradicting the Federal Constitution, a ministerial ordinance cited by the exam but already superseded, and clauses suspended by the Supreme Court.</li>
+    </ul>
+    <h3>Why it matters beyond exams</h3>
+    <p>This is the core problem of putting LLMs in front of legal, regulatory or compliance content: generation is easy, trust is hard. The pattern (literal source quotes, independent verifiers, explicit gaps) carries straight over to contract review, regulatory Q&amp;A and support bots for regulated industries.</p>
+    <p class="status"><b>Where it stands:</b> in daily use for my own study. Private code; I can demo it live.</p>
+    <p class="stack"><b>Stack:</b> Python, SQLite, LLM workflows (Claude, Codex, Grok), JavaScript, HTML and PDF generation, ElevenLabs voice, launchd.</p>
+  </div>
+</article>
+
+<article id="decibel">
+  <div class="wrap">
+    <p class="kicker">Case study 3 · Systems</p>
+    <h2>Decibel: real-time loudness leveling on macOS</h2>
+    <p class="meta">Personal tool · November 2026 · built instead of paying for an audio subscription</p>
+    <ul class="facts">
+      <li><b>C</b><span>real-time DSP core</span></li>
+      <li><b>31/31</b><span>DSP unit tests passing</span></li>
+      <li><b>Swift</b><span>native app and UI</span></li>
+      <li><b>Daily</b><span>in use with two headsets</span></li>
+    </ul>
+    <h3>Problem</h3>
+    <p>Volume jumps between apps and tracks, and gets worse after a fade or a pause. The paid apps that fix this cost US$30 to 50 or a subscription.</p>
+    <h3>Architecture</h3>
+    <ol class="flow f4" aria-label="Decibel signal path">
+      <li><b>Capture</b>System audio through macOS's system-audio-recording permission</li>
+      <li><b>Measure</b>Loudness tracked over short and longer windows</li>
+      <li><b>Level</b>Gain in C, smoothed so it never pumps, with a guard for the loud start after a pause</li>
+      <li><b>Play</b>Back to the output device, with its own window, Dock icon and log</li>
+    </ol>
+    <h3>What I fixed in real use</h3>
+    <p>Version 0.3 fixed a new song coming in too loud after a fade and a pause. I found it listening with a Soundcore Liberty 5 and YouTube Music, wrote a test for it in C, then fixed it.</p>
+    <p class="status"><b>Where it stands:</b> in daily use on my Mac. Private code; demo on request.</p>
+    <p class="stack"><b>Stack:</b> C, Swift, Core Audio, unit tests in C.</p>
+  </div>
+</article>
+
+<section class="also">
+  <div class="wrap">
+    <h2>Also shipped in 2026</h2>
+    <div class="cards">
+      <div class="card"><h3>LeadBellus</h3><p>A live SaaS that drafts WhatsApp sales replies for clinics: multi-provider LLM fallback, compliance checks after generation, Stripe live subscriptions, Meta's WhatsApp Cloud API and 400+ tests. <a href="./#leadbellus">See it on the home page</a>.</p></div>
+      <div class="card"><h3>AD Gastronomia</h3><p>A family catering business from logo to live in one day. An ordering site with portion sizes and a delivery calendar, and a phone app the non-technical owner uses to edit the menu, which re-renders 26 social images on save. <a href="https://prinny2.github.io/adgastronomiabelem/">Visit the site</a>.</p></div>
+      <div class="card"><h3>lead-intelligence</h3><p>A deterministic lead-qualification engine that returns accept, review or reject with its reasons, plus a FastAPI layer. <a href="https://github.com/prinny2/lead-intelligence">Open source</a>.</p></div>
+      <div class="card"><h3>Iara</h3><p>A macOS voice assistant on Claude, Gemini or local models (Ollama). Every file or shell action asks before it runs.</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <h2>Let's talk.</h2>
+    <p>I'm looking for a remote contract role in AI and Python, working in UTC−3 and in fluent English. I'm happy to walk through any of this code in an interview.</p>
+    <div class="ways">
+      <a class="main" href="./#contact">All contacts</a>
+      <a href="vinicius-freire-resume.pdf">Resume (PDF)</a>
+      <a href="https://www.linkedin.com/in/viniciuspaesfreire/">LinkedIn</a>
+      <a href="https://github.com/prinny2">GitHub</a>
+    </div>
+  </div>
+</footer>
+</body>
+</html>
